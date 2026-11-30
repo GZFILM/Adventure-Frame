@@ -79,7 +79,7 @@ p{margin:0}
    linear-gradient(#fff,#fff) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff,#fff) 0 66.66%/100% 1px no-repeat}
 .camstage .tag{position:absolute;z-index:3;left:30px;top:calc(env(safe-area-inset-top,0px) + 28px);font-family:var(--mono);font-size:15px;font-weight:600;color:var(--accent);background:rgba(0,0,0,.6);padding:3px 9px;border-radius:4px;direction:ltr}
 #camfail{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg)}
-#camfail p{font-size:1.3rem;font-weight:700}
+#camfail #cammsg{font-size:1.3rem;font-weight:700}
 .cambar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-top:1px solid var(--line);
   padding:12px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px))}
 .cambar button:not(.shutter){min-width:110px;min-height:48px;padding:8px 12px;font-size:.95rem;font-weight:500}
@@ -163,7 +163,7 @@ legend{font-weight:700;font-size:1rem;padding:0 8px;color:var(--accent)}
 <div id="app"></div>
 <div id="camui" hidden>
  <div class="camstage"><video id="camv" playsinline autoplay muted></video><div class="g"></div><span class="tag" id="camtag"></span>
-  <div id="camfail" hidden><p id="cammsg">הדפדפן לא נתן למשחק גישה למצלמה.</p><button class="primary" id="camfb">פותחים את מצלמת המכשיר</button></div></div>
+  <div id="camfail" hidden><p id="cammsg"></p><p class="muted" id="camhelp"></p><button class="primary" id="camretry">מנסים שוב לפתוח מצלמה</button><button id="camfb">מצלמים דרך מצלמת המכשיר או הגלריה</button><p class="num muted small" id="camcode"></p></div></div>
  <div class="cambar"><button id="camx">ביטול</button><button class="shutter" id="camshoot" aria-label="מצלמים"><span></span></button><button id="camflip">מצלמה אחרת</button></div>
 </div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -461,7 +461,7 @@ var ICMAP=[['מתחילים','clap'],['איך משחקים','map'],['גדלי ה
  ['משימת צילום','cam'],['משימה','flag'],['בדיקת שוט','check'],['בדיקת הבמאי','check'],['בונוס','star'],['קאט','bell'],['ראפ','cup'],['מפה','x'],['רמז','x'],['הסצנה האחרונה','x']];
 function icons(){[].forEach.call(app.querySelectorAll('.tape'),function(e){var t=e.textContent,k='frame';for(var i=0;i<ICMAP.length;i++)if(t.indexOf(ICMAP[i][0])>=0){k=ICMAP[i][1];break;}
  e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>');});}
-function render(keep){app.innerHTML=V[view]()+'<footer class="brand">G.Z <b>a</b>LAB</footer>';icons();if(!keep)window.scrollTo(0,0);}
+function render(keep){app.innerHTML=V[view]()+'<footer class="brand">G.Z <b>a</b>LAB · v28</footer>';icons();if(!keep)window.scrollTo(0,0);}
 function go(v){view=v;msg='';armed='';render();}
 function arm(k){if(armed===k){armed='';return true;}armed=k;render(true);return false;}
 
@@ -531,15 +531,26 @@ function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new I
   var m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72));};im.onerror=function(){cb('');};im.src=r.result;};
  r.onerror=function(){cb('');};r.readAsDataURL(file);}
-var camS=null,camBlocked=false,facing='environment';
+var camS=null,facing='environment';
 function $(i){return document.getElementById(i);}
 function camStop(){if(camS){camS.getTracks().forEach(function(t){t.stop();});camS=null;}$('camv').srcObject=null;}
 function camClose(){camStop();$('camui').hidden=true;}
 function camStart(){camStop();navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}}).then(function(s){
   if($('camui').hidden){s.getTracks().forEach(function(t){t.stop();});return;}camS=s;$('camv').srcObject=s;var pr=$('camv').play();if(pr&&pr.catch)pr.catch(function(){});
- }).catch(function(){camBlocked=true;$('camfail').hidden=false;$('camshoot').hidden=true;$('camflip').hidden=true;});}
-function openCam(forWhat,label){camFor=forWhat;if(camBlocked||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('cam').click();return;}
- $('camtag').textContent=label||'';$('camtag').hidden=!label;$('camfail').hidden=true;$('camshoot').hidden=false;$('camflip').hidden=false;$('camui').hidden=false;camStart();}
+ }).catch(function(e){camFail(e&&e.name||'Error');});}
+function camFail(code){var T={
+  NoHttps:['המצלמה החיה עובדת רק בכתובת מאובטחת.','פתחו את המשחק בכתובת שמתחילה ב-https.'],
+  NoApi:['הדפדפן הזה לא יכול לפתוח מצלמה חיה.','זה קורה בדפדפן פנימי של אפליקציה, או בקישור הניסיון של Claude. פתחו את כתובת המשחק ישירות ב-Chrome או ב-Safari.'],
+  NotAllowedError:['לא אושרה למשחק גישה למצלמה.','לחצו על סמל המנעול ליד כתובת האתר, אשרו "מצלמה", ואז "מנסים שוב". אם לא הופיעה אצלכם שאלה בכלל, הדפדפן הזה חוסם מצלמה: פתחו את המשחק ב-Chrome או ב-Safari.'],
+  NotFoundError:['לא נמצאה מצלמה במכשיר הזה.',''],
+  NotReadableError:['המצלמה תפוסה על ידי אפליקציה אחרת.','סגרו אפליקציות אחרות שמשתמשות במצלמה ונסו שוב.']}[code]||['המצלמה לא נפתחה.',''];
+ $('cammsg').textContent=T[0];$('camhelp').textContent=T[1];$('camcode').textContent='code: '+code;$('camretry').hidden=code==='NoHttps'||code==='NoApi';
+ $('camfail').hidden=false;$('camshoot').hidden=true;$('camflip').hidden=true;}
+function camTry(){$('camfail').hidden=true;$('camshoot').hidden=false;$('camflip').hidden=false;
+ if(window.isSecureContext===false&&location.protocol!=='file:'){camFail('NoHttps');return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camFail('NoApi');return;}camStart();}
+function openCam(forWhat,label){camFor=forWhat;$('camtag').textContent=label||'';$('camtag').hidden=!label;$('camui').hidden=false;camTry();}
+$('camretry').addEventListener('click',function(){play('click');camTry();});
 $('camx').addEventListener('click',function(){camClose();play('click');});
 $('camflip').addEventListener('click',function(){facing=facing==='environment'?'user':'environment';camStart();play('click');});
 $('camfb').addEventListener('click',function(){camClose();$('cam').click();});
