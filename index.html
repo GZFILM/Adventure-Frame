@@ -20,6 +20,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--ui);font-size:18px;line-height:1.5;
   background-image:radial-gradient(ellipse 90% 460px at 50% -80px,rgba(242,140,40,.22),rgba(242,140,40,0)),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22980%22 viewBox=%220 0 640 980%22 fill=%22none%22 stroke=%22%23f2b33d%22 stroke-linecap=%22round%22%3E%3Cg opacity=%22.07%22 stroke-width=%221.2%22%3E%3Cpath d=%22M-20 210C90 150 170 250 290 200S520 120 660 190%22/%3E%3Cpath d=%22M-20 250C90 190 180 290 300 240S520 165 660 235%22/%3E%3Cpath d=%22M-20 640C120 590 200 700 330 650S540 580 660 640%22/%3E%3Cpath d=%22M-20 685C120 635 210 745 340 695S540 625 660 690%22/%3E%3Cpath d=%22M430 420c40-30 110-20 120 30s-50 80-100 60-60-60-20-90z%22/%3E%3Cpath d=%22M455 440c25-18 65-12 72 18s-30 48-60 36-36-36-12-54z%22/%3E%3C/g%3E%3Cpath opacity=%22.16%22 stroke-width=%223%22 stroke-dasharray=%222 14%22 d=%22M70 900C150 820 60 720 170 660S330 700 380 600 300 470 420 400 560 330 540 210%22/%3E%3Cg opacity=%22.2%22 stroke-width=%224%22%3E%3Cpath d=%22M524 192l32 32M556 192l-32 32%22/%3E%3C/g%3E%3Cg opacity=%22.13%22 stroke-width=%221.5%22 transform=%22translate%2896 330%29%22%3E%3Ccircle r=%2246%22/%3E%3Ccircle r=%2234%22/%3E%3Cpath d=%22M0-60L9-9 60 0 9 9 0 60-9 9-60 0-9-9Z%22/%3E%3Cpath d=%22M-30-30L30 30M30-30L-30 30%22/%3E%3C/g%3E%3C/svg%3E");
   background-repeat:no-repeat,repeat-y;background-position:center top,center top}
@@ -66,6 +67,22 @@ p{margin:0}
 .clue .vf{border-color:#7a4a1c}
 .score{font-family:var(--title);font-size:clamp(64px,18vw,104px);line-height:1;text-align:center;background:linear-gradient(#fff0b0 8%,#f2b33d 48%,#c2611a 92%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a3410) drop-shadow(0 6px 0 #2e1206)}
 .bq.good{border-color:var(--ok);color:var(--ok)}
+#camui{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.camstage{position:relative;flex:1;min-height:0}
+.camstage video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.camstage::before,.camstage::after{content:"";position:absolute;inset:18px;pointer-events:none;z-index:2;
+  background:linear-gradient(var(--fg),var(--fg)) top left/34px 4px no-repeat,linear-gradient(var(--fg),var(--fg)) top left/4px 34px no-repeat,
+   linear-gradient(var(--fg),var(--fg)) bottom right/34px 4px no-repeat,linear-gradient(var(--fg),var(--fg)) bottom right/4px 34px no-repeat}
+.camstage::after{transform:scaleX(-1)}
+.camstage .g{position:absolute;inset:0;pointer-events:none;opacity:.3;
+  background:linear-gradient(#fff,#fff) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff,#fff) 66.66% 0/1px 100% no-repeat,
+   linear-gradient(#fff,#fff) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff,#fff) 0 66.66%/100% 1px no-repeat}
+.camstage .tag{position:absolute;z-index:3;left:30px;top:calc(env(safe-area-inset-top,0px) + 28px);font-family:var(--mono);font-size:15px;font-weight:600;color:var(--accent);background:rgba(0,0,0,.6);padding:3px 9px;border-radius:4px;direction:ltr}
+#camfail{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;background:var(--bg)}
+#camfail p{font-size:1.3rem;font-weight:700}
+.cambar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-top:1px solid var(--line);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px))}
+.cambar button:not(.shutter){min-width:110px;min-height:48px;padding:8px 12px;font-size:.95rem;font-weight:500}
 .btimer{display:flex;align-items:center;gap:14px;direction:ltr}
 .btimer b{font-family:var(--display);font-weight:700;font-size:3.6rem;line-height:.9;color:var(--accent);min-width:1.3em;text-align:center;font-variant-numeric:tabular-nums}
 .btimer i{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
@@ -144,6 +161,11 @@ legend{font-weight:700;font-size:1rem;padding:0 8px;color:var(--accent)}
 <body>
 <!--body-->
 <div id="app"></div>
+<div id="camui" hidden>
+ <div class="camstage"><video id="camv" playsinline autoplay muted></video><div class="g"></div><span class="tag" id="camtag"></span>
+  <div id="camfail" hidden><p id="cammsg">הדפדפן לא נתן למשחק גישה למצלמה.</p><button class="primary" id="camfb">פותחים את מצלמת המכשיר</button></div></div>
+ <div class="cambar"><button id="camx">ביטול</button><button class="shutter" id="camshoot" aria-label="מצלמים"><span></span></button><button id="camflip">מצלמה אחרת</button></div>
+</div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="pick" accept="image/*" hidden>
 <input type="file" id="imp" accept=".json,application/json" hidden>
@@ -242,7 +264,7 @@ var AC=null,mute=0,cue='',MUTE=['הכול פועל','בלי קליקים של כ
 var SFX={click:[[520,0,.04,.035,'triangle']],good:[[660,0,.09,.06],[880,.09,.14,.06]],bad:[[233,0,.12,.05,'triangle'],[185,.11,.18,.05,'triangle']],
  win:[[784,0,.12,.06],[1047,.1,.12,.06],[1319,.2,.55,.07],[2637,.2,.3,.018],[1568,.2,.4,.02]],
  treasure:[[523,0,.12,.07],[659,.11,.12,.07],[784,.22,.12,.07],[1047,.33,.14,.07],[784,.47,.1,.06],[1047,.57,.5,.07]],
- timeup:[[330,0,.22,.06,'triangle'],[247,.24,.4,.06,'triangle']],tick:[[880,0,.05,.045,'triangle']]};
+ timeup:[[330,0,.22,.06,'triangle'],[247,.24,.4,.06,'triangle']],tick:[[880,0,.05,.045,'triangle']],shutter:[[1500,0,.03,.06,'square'],[820,.045,.05,.05,'square']]};
 function snd(n){cue=n;}
 function bell(){var t=AC.currentTime+.02,dur=3,out=AC.createGain(),trem=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
  out.gain.setValueAtTime(.42,t);out.gain.setValueAtTime(.42,t+dur-.5);out.gain.exponentialRampToValueAtTime(.0001,t+dur);out.connect(AC.destination);
@@ -453,7 +475,7 @@ var A={
  ans:function(v){var s=G.stations[cur()];if(+v===s.ans){var g=P.bad.length===0?10:P.bad.length===1?5:0;P.score+=g;snd('good');P.stage='go';P.bad=[];P.lastB=null;saveP();go('play');msg='נכון מאוד!'+(g?' קיבלתם '+g+' נקודות.':'');msgGood=true;render();}
   else{snd('bad');P.wrong++;P.bad.push(+v);saveP();msg='לא מדויק. נסו שוב.';msgGood=false;render(true);}},
  hint:function(){P.hint=true;saveP();render(true);},
- cam:function(){camFor='shot';document.getElementById('cam').click();},
+ cam:function(){openCam('shot',G.stations[cur()].shot);},
  retake:function(){P.checked=false;P.pending='';P.stage='shoot';saveP();go('play');},
  approve:function(){
   snd('win');var g=20+(P.takes===1?5:0);P.shotPts[cur()]=g;delete P.ok[cur()];P.gain='השוט נשמר. '+g+' נקודות מחכות לבדיקת הבמאי בסוף.';P.lastB=null;P.shots[cur()]=P.pending;P.pending='';P.checked=false;P.stage='reward';saveP();go('play');},
@@ -462,14 +484,14 @@ var A={
  check0:function(){var e=document.getElementById('cpin');if(String(G.pin)&&(!e||e.value.trim()!==String(G.pin))){snd('bad');msg='קוד שגוי. רק הבמאי בודק את השוטים.';msgGood=false;render(true);return;}go('check');},
  mark:function(v){var a=v.split(':');P.ok[a[0]]=a[1]==='1';saveP();snd(a[1]==='1'?'good':'click');render(true);},
  demo:function(){D={t0:Date.now(),stage:'shoot',takes:0};go('demo');},
- dcam:function(){camFor='demo';document.getElementById('cam').click();},
+ dcam:function(){openCam('demo','CU');},
  dretake:function(){D.stage='shoot';go('demo');},
  dok:function(){D.left=Math.max(0,30000-(Date.now()-D.t0));D.stage='reward';snd('win');go('demo');},
  mins:function(v){G.minutes=+v;armed='';saveG();render(true);},
  mdone:function(){var s=G.stations[cur()],p=document.getElementById('mcode').value;if(!norm(p)||(norm(p)!==norm(s.mcode)&&p.trim()!==String(G.pin))){snd('bad');msg='קוד שגוי. רק מי שנמצא בתחנה מאשר את המשימה.';msgGood=false;render(true);return;}
   snd('win');P.score+=20;P.gain='המשימה הצליחה! קיבלתם 20 נקודות.';P.lastB=null;P.stage='reward';saveP();go('play');},
  mskip:function(){if(!arm('mskip'))return;P.gain='הפעם בלי נקודות, אבל הרמז שלכם.';P.lastB=null;P.stage='reward';saveP();go('play');},
- stcam:function(v){camFor={st:+v};document.getElementById('cam').click();},
+ stcam:function(v){openCam({st:+v},'');},
  stpick:function(v){camFor={st:+v};document.getElementById('pick').click();},
  stdel:function(v){G.stations[+v].img='';saveG();render(true);},
  mute:function(){mute=(mute+1)%3;save('mute',mute);render(true);},
@@ -487,7 +509,7 @@ var A={
  enter:function(){if(document.getElementById('gpin').value===String(G.pin)){unlocked=true;go('edit');}else{snd('bad');msg='קוד שגוי.';render(true);}},
  addst:function(){G.stations.push({clue:'',where:'',q:'',opts:['','',''],ans:0,shot:'MS',task:'',type:'shot',mcode:'',img:''});syncClues();saveG();render(true);},
  delst:function(v){if(!arm('del'+v))return;G.stations.splice(+v,1);syncClues();saveG();render(true);},
- cluecam:function(v){camFor={clue:+v};document.getElementById('cam').click();},
+ cluecam:function(v){openCam({clue:+v},'');},
  cluepick:function(v){camFor={clue:+v};document.getElementById('pick').click();},
  cluedel:function(v){G.clues[+v].img='';saveG();render(true);},
  exp:function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(G)],{type:'application/json'}));a.download='frame-adventure.json';document.body.appendChild(a);a.click();a.remove();msg='הקובץ נשמר בהורדות.';msgGood=true;}catch(e){msg='השמירה נכשלה בדפדפן הזה.';msgGood=false;}render(true);},
@@ -509,12 +531,28 @@ function shrink(file,cb){var r=new FileReader();r.onload=function(){var im=new I
   var m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72));};im.onerror=function(){cb('');};im.src=r.result;};
  r.onerror=function(){cb('');};r.readAsDataURL(file);}
-function onPhoto(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;shrink(f,function(d){
+var camS=null,camBlocked=false,facing='environment';
+function $(i){return document.getElementById(i);}
+function camStop(){if(camS){camS.getTracks().forEach(function(t){t.stop();});camS=null;}$('camv').srcObject=null;}
+function camClose(){camStop();$('camui').hidden=true;}
+function camStart(){camStop();navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080}}}).then(function(s){
+  if($('camui').hidden){s.getTracks().forEach(function(t){t.stop();});return;}camS=s;$('camv').srcObject=s;var pr=$('camv').play();if(pr&&pr.catch)pr.catch(function(){});
+ }).catch(function(){camBlocked=true;$('camfail').hidden=false;$('camshoot').hidden=true;$('camflip').hidden=true;});}
+function openCam(forWhat,label){camFor=forWhat;if(camBlocked||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('cam').click();return;}
+ $('camtag').textContent=label||'';$('camtag').hidden=!label;$('camfail').hidden=true;$('camshoot').hidden=false;$('camflip').hidden=false;$('camui').hidden=false;camStart();}
+$('camx').addEventListener('click',function(){camClose();play('click');});
+$('camflip').addEventListener('click',function(){facing=facing==='environment'?'user':'environment';camStart();play('click');});
+$('camfb').addEventListener('click',function(){camClose();$('cam').click();});
+$('camshoot').addEventListener('click',function(){var v=$('camv');if(!v.videoWidth)return;var k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+ c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);var d=c.toDataURL('image/jpeg',.78);play('shutter');camClose();gotPhoto(d);});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&!$('camui').hidden)camClose();});
+function onPhoto(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;shrink(f,gotPhoto);}
+function gotPhoto(d){
   if(!d){msg='לא הצלחנו לקרוא את התמונה. נסו שוב.';msgGood=false;render(true);return;}
   if(camFor==='demo'){if(D&&D.stage!=='end'){D.img=d;D.takes++;D.stage='review';go('demo');}}
   else if(camFor==='shot'){P.pending=d;P.checked=false;P.chal=10+Math.floor(Math.random()*90);P.takes++;P.takesAll++;P.stage='review';saveP();go('play');}
   else if(camFor&&camFor.st!=null&&G.stations[camFor.st]){G.stations[camFor.st].img=d;saveG();render(true);}
-  else if(camFor&&G.clues[camFor.clue]){G.clues[camFor.clue].img=d;saveG();render(true);}});}
+  else if(camFor&&G.clues[camFor.clue]){G.clues[camFor.clue].img=d;saveG();render(true);}}
 document.getElementById('cam').addEventListener('change',onPhoto);
 document.getElementById('pick').addEventListener('change',onPhoto);
 document.getElementById('imp').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
