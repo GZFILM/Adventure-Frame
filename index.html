@@ -430,7 +430,7 @@ V.edit=function(){var h='<div class="row" style="justify-content:space-between">
   '<div class="stack">'+[0,1,2].map(function(j){return '<input type="text" id="s'+i+'o'+j+'" aria-label="תשובה '+(j+1)+'" placeholder="תשובה '+(j+1)+'" data-f="'+p+'opts.'+j+'" value="'+esc(s.opts[j])+'">';}).join('')+'</div>'+
   '<label>התשובה הנכונה<select id="s'+i+'a" data-f="'+p+'ans" data-n="1">'+ao+'</select></label>'+
   (G.stations.length>1?'<button class="ghost" data-a="delst" data-v="'+i+'">'+(armed==='del'+i?'לחצו שוב למחיקה':'מחיקת התחנה')+'</button>':'')+'</fieldset>';});
- h+='<button data-a="addst">הוספת תחנה</button><h2>רמזי האוצר</h2>'+
+ h+='<button data-a="addst">הוספת תחנה</button><h2>רמזי האוצר</h2><p class="msg">המשפטים שכתובים כאן עכשיו הם דוגמה שהמצאתי. המשחק לא יודע איפה האוצר שלכם: החליפו כל רמז בתמונה או במשפט משלכם.</p>'+
  '<p class="muted">כל שוט מאושר חושף את הרמז הבא, לפי הסדר. כל רמז יכול להיות טקסט, תמונה, או שניהם. אם בחרתם בתמונות, התחילו מהקרוב ביותר וסיימו ברחב ביותר.</p>';
  G.clues.forEach(function(c,i){h+='<fieldset><legend>רמז '+(i+1)+'</legend>'+(c.img?'<div class="vf fit"><img alt="" src="'+c.img+'"></div>':'')+
   '<label>טקסט הרמז (אפשר טקסט בלבד, תמונה בלבד, או שניהם)<textarea id="c'+i+'t" data-f="clues.'+i+'.text">'+esc(c.text)+'</textarea></label>'+
@@ -461,7 +461,7 @@ var ICMAP=[['מתחילים','clap'],['איך משחקים','map'],['גדלי ה
  ['משימת צילום','cam'],['משימה','flag'],['בדיקת שוט','check'],['בדיקת הבמאי','check'],['בונוס','star'],['קאט','bell'],['ראפ','cup'],['מפה','x'],['רמז','x'],['הסצנה האחרונה','x']];
 function icons(){[].forEach.call(app.querySelectorAll('.tape'),function(e){var t=e.textContent,k='frame';for(var i=0;i<ICMAP.length;i++)if(t.indexOf(ICMAP[i][0])>=0){k=ICMAP[i][1];break;}
  e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[k]+'"/></svg>');});}
-function render(keep){app.innerHTML=V[view]()+'<footer class="brand">G.Z <b>a</b>LAB · v28</footer>';icons();if(!keep)window.scrollTo(0,0);}
+function render(keep){app.innerHTML=V[view]()+'<footer class="brand">G.Z <b>a</b>LAB · v29</footer>';icons();if(!keep)window.scrollTo(0,0);}
 function go(v){view=v;msg='';armed='';render();}
 function arm(k){if(armed===k){armed='';return true;}armed=k;render(true);return false;}
 
@@ -563,7 +563,7 @@ function gotPhoto(d){
   if(camFor==='demo'){if(D&&D.stage!=='end'){D.img=d;D.takes++;D.stage='review';go('demo');}}
   else if(camFor==='shot'){P.pending=d;P.checked=false;P.chal=10+Math.floor(Math.random()*90);P.takes++;P.takesAll++;P.stage='review';saveP();go('play');}
   else if(camFor&&camFor.st!=null&&G.stations[camFor.st]){G.stations[camFor.st].img=d;saveG();render(true);}
-  else if(camFor&&G.clues[camFor.clue]){G.clues[camFor.clue].img=d;saveG();render(true);}}
+  else if(camFor&&G.clues[camFor.clue]){var c=G.clues[camFor.clue],ex=defaults().clues.map(function(x){return x.text;});c.img=d;if(ex.indexOf(c.text)>=0)c.text='';saveG();render(true);}}
 document.getElementById('cam').addEventListener('change',onPhoto);
 document.getElementById('pick').addEventListener('change',onPhoto);
 document.getElementById('imp').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
